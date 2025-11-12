@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Цитаты</title>
+</head>
+<body>
+    {% if user.is_authenticated %}
+        <p>Привет, {{ user.username }} |
+            <a href="{% url 'logout' %}">Выход</a> |
+            <a href="{% url 'add_author' %}">Добавить автора</a> |
+            <a href="{% url 'add_quote' %}">Добавить цитату</a>
+        </p>
+    {% else %}
+        <p>
+            <a href="{% url 'login' %}">Вход</a> |
+            <a href="{% url 'register' %}">Регистрация</a>
+        </p>
+    {% endif %}
+    
+    {% if user.is_authenticated %}
+    <form method="post" action="{% url 'import_data' %}">
+        {% csrf_token %}
+        <button type="submit">Импортировать цитаты и авторов из JSON</button>
+    </form>
+    {% endif %}
+    
+    {% if user.is_authenticated %}
+        <form method="post" action="{% url 'clear_database' %}" onsubmit="return confirm('Вы точно хотите удалить ВСЕ цитаты и авторов? Это действие необратимо!');">
+            {% csrf_token %}
+            <button type="submit" style="background-color: red; color: white;">Очистить базу данных</button>
+        </form>
+    {% endif %}
+
+    <h1>Цитаты</h1>
+
+    <h2>Top Ten tags</h2>
+    <ul>
+        {% for tag in top_tags %}
+            <li><a href="{% url 'quotes_by_tag' tag.name %}">{{ tag.name }} ({{ tag.num_quotes }})</a></li>
+        {% empty %}
+            <li>Тегов нет</li>
+        {% endfor %}
+    </ul>
+
+    {% for quote in page_obj %}
+        <div style="margin-bottom: 20px; border-bottom: 1px solid #ccc; padding-bottom: 10px;">
+            <p>"{{ quote.text }}"</p>
+            <p>
+                — <a href="{% url 'author_detail' quote.author.id %}">{{ quote.author.fullname }}</a>
+            </p>
+            <p>
+                Теги:
+                {% for tag in quote.tags.all %}
+                    <a href="{% url 'quotes_by_tag' tag.name %}">{{ tag.name }}</a>{% if not forloop.last %}, {% endif %}
+                {% empty %}
+                    Нет тегов
+                {% endfor %}
+            </p>
+        </div>
+    {% empty %}
+        <p>Цитат пока нет.</p>
+    {% endfor %}
+
+    <div style="margin-top: 20px;">
+        {% if page_obj.has_previous %}
+            <a href="?page={{ page_obj.previous_page_number }}">← Назад</a>
+        {% endif %}
+
+        <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}">Вперёд →</a>
+        {% endif %}
+    </div>
+</body>
+</html>

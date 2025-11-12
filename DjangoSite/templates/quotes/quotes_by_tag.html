@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Цитаты по тегу "{{ tag.name }}"</title>
+</head>
+<body>
+    <h1>Цитаты с тегом: {{ tag.name }}</h1>
+
+    {% for quote in quotes %}
+        <div style="margin-bottom: 20px;">
+            <p>"{{ quote.text }}"</p>
+            <p>— {{ quote.author.fullname }}</p>
+        </div>
+    {% empty %}
+        <p>Цитат с этим тегом пока нет.</p>
+    {% endfor %}
+
+    <p><a href="{% url 'home' %}">← Назад к цитатам</a></p>
+</body>
+</html>
